@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studilac — the studio</title>
+<style>
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#c9c7c4;font-family:Inter,"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#2d2c2a}
+canvas{display:block;touch-action:none}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#b9b7b4,#efeeec 70%);z-index:5}
+#intro .card{max-width:560px;padding:44px 48px}
+#intro .n{font:300 96px/1 "Instrument Serif","Iowan Old Style",Georgia,serif;color:#6d8db6}
+#intro h1{font:400 76px/1 "Instrument Serif","Iowan Old Style",Georgia,serif;margin:6px 0 14px}
+#intro p{font-size:16px;line-height:1.55;color:#55534f;margin:0 0 10px}
+#intro em{font-family:"Instrument Serif",Georgia,serif;font-size:19px}
+#intro .keys{font:12px/1.9 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#77746f;margin:18px 0 26px;letter-spacing:.02em}
+#go{font:600 16px Inter,system-ui,sans-serif;padding:15px 30px;border-radius:999px;border:0;background:#2d2c2a;color:#fff;cursor:pointer}
+#go:hover{background:#000}
+.vr{font:600 16px Inter,system-ui,sans-serif;padding:15px 26px;border-radius:999px;border:1.5px solid #2d2c2a;background:transparent;color:#2d2c2a;cursor:pointer;margin-left:8px}
+#vrTop{position:fixed;right:18px;top:12px;z-index:3;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.7)}
+#help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font:12px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#4a4844;background:rgba(246,245,242,.82);padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;letter-spacing:.01em}
+#help b{color:#000;font-weight:600}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);opacity:0;transition:.35s;font:500 15px Inter,system-ui,sans-serif;background:#2d2c2a;color:#fff;padding:10px 18px;border-radius:999px;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#title{position:fixed;left:18px;top:14px;font:400 26px "Instrument Serif",Georgia,serif;color:#3a3936;pointer-events:none}
+#title small{font:11px "JetBrains Mono",monospace;color:#77746f;margin-left:8px;letter-spacing:.06em}
+</style></head><body>
+<div id="title">Studilac <small>THE STUDIO</small></div>
+<div id="intro"><div class="card">
+ <div class="n">02</div><h1>Studilac</h1>
+ <p>Is everyone creative by nature, or is creativity a status we have to <em>earn and earn?</em></p>
+ <p>Walk into the studio. The machine's screen holds every modelling control. Your shape floats in the air: walk around it, pull it, grow parts on it, and listen to it play as it turns. Then send it to the printer, and make a new one while it prints.</p>
+ <div class="keys">DRAG: LOOK AROUND · WASD: WALK · CLICK THE SCREEN: CONTROLS<br>DRAG ON THE SHAPE: SHAPE IT · RIGHT-DRAG ON IT: TURN IT<br>CLICK THE MACHINE OR PRINTER FROM AFAR: WALK UP TO IT</div>
+ <button id="go">Enter the studio</button> <button id="vrGo" class="vr" hidden>Enter in VR (Quest)</button>
+</div></div>
+<div id="help" hidden><b>drag</b> look · <b>WASD</b> walk · <b>click the screen</b> controls · <b>drag on the shape</b> shape it · <b>right-drag on it</b> turn · <b>P</b> print · <b>M</b> machine · <b>O</b> shape · <b>R</b> printer</div>
+<div id="toast"></div>
+<button id="vrTop" class="vr" hidden>Enter VR</button>
+<!--APP-->
+</body></html>

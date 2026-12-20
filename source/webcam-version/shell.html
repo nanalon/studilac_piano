@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studilac VR</title>
+<meta name="description" content="Sculpt one 3D object and its sound with your bare hands, in VR on Meta Quest 3, or with the mouse on a computer.">
+<style>
+:root{color-scheme:dark;--bg:#0b0e17;--ink:#eef1f8;--muted:#9aa6bf;--accent:#5ad1ff;--card:#121829;--line:#2a3550}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;inset:0;overflow:auto;padding:clamp(20px,4vw,48px) clamp(16px,5vw,64px);background:linear-gradient(90deg,rgba(11,14,23,.97) 0,rgba(11,14,23,.9) 42%,rgba(11,14,23,0) 62%)}
+#ui[hidden]{display:none}
+.wrap{width:min(560px,100%);display:grid;gap:22px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:15px 28px;font-size:18px;font-weight:600;border:1px solid var(--line);background:#1c2740;color:var(--ink);min-height:48px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#001018}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button[hidden]{display:none}
+.status{font-size:15px;color:var(--muted);min-height:1.5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.card h2{font-size:18px;margin:0 0 12px;font-weight:600}
+.g{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px 12px;margin:0;align-items:start}
+.g dt{font-size:22px;line-height:1.2;text-align:center;white-space:nowrap}
+.g dd{margin:0}
+.g b{display:block}
+.g small{color:var(--muted);font-size:14px}
+.notes{margin:18px 0 0;padding-left:1.1em;color:var(--muted);font-size:15px}
+.notes li{margin-bottom:6px}
+#desk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;max-width:calc(100vw - 24px)}
+#desk[hidden]{display:none}
+#desk .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;background:rgba(14,19,34,.86);border:1px solid var(--line);border-radius:999px;padding:6px 8px}
+#desk button{font-size:14px;padding:8px 16px;min-height:36px}
+#desk button.on{background:var(--accent);border-color:var(--accent);color:#001018}
+#desk button.sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:2px solid #33415f}
+#desk button.sw.on{border:3px solid #fff}
+#desk .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+#desk .lbl{font-size:13px;color:var(--muted);padding:0 8px}
+#deskTop{position:fixed;left:18px;top:14px;display:flex;gap:10px;align-items:center}
+#deskTop[hidden]{display:none}
+#deskTop b{font-size:18px}#deskTop span{color:var(--muted);font-size:14px}
+#deskTop button{font-size:13px;padding:6px 14px;min-height:30px}
+#camView{position:fixed;left:18px;bottom:18px;width:240px;height:180px;border-radius:12px;border:1px solid var(--line)}
+#camView[hidden],#pointer[hidden]{display:none}
+#pointer{position:fixed;left:0;top:0;width:22px;height:22px;border-radius:50%;border:3px solid #5ad1ff;pointer-events:none;box-shadow:0 0 12px rgba(90,209,255,.6)}
+#pointer.pinch{border-color:#fff;background:rgba(255,255,255,.35)}#pointer.fist{border-color:#ffb347}
+#deskTop button.on{background:var(--accent);color:#001018;border-color:var(--accent)}
+#camStatus{max-width:46vw}
+#fpHud[hidden]{display:none}#fpHud .dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4);pointer-events:none}#fpHud .help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;background:rgba(14,19,34,.8);border:1px solid var(--line);padding:7px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.tips{position:fixed;right:18px;top:14px;color:var(--muted);font-size:13px;text-align:right;line-height:1.5}
+@media(max-width:900px){#ui{background:rgba(11,14,23,.9)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="ui">
+ <div class="wrap">
+  <section>
+   <h1>Studilac <span>VR</span></h1>
+   <p class="lead">One object floats in front of you. Shape it, sculpt it, decorate it and paint it with your bare hands. The object is also the instrument: everything you do to it changes how it sounds.</p>
+   <div class="btns">
+    <button class="primary" id="startDesk">▶ Play on this computer</button>
+    <button class="primary" id="startAR" hidden>▶ Start, see your room</button>
+    <button id="startVR" hidden>Start in VR</button>
+   </div>
+   <p class="status" id="status">Checking for a VR headset…</p>
+   <ul class="notes">
+    <li>In VR: open this link in the <b>Meta Quest 3 browser</b>. Put the controllers down: hand tracking takes over by itself (it must be turned on in the Quest settings).</li>
+    <li>On a computer: press <b>Camera</b> to play with your hands in front of the webcam (pinch to use the tool, fist to turn it), or use the mouse: drag on the object to use the tool, drag beside it to turn it (let go while moving and it spins like a music box), scroll to resize. Keys 1–4 change the tool, Ctrl+Z undoes.</li>
+    <li>Turn the sound up. Your creation is saved in this browser and comes back next time.</li>
+   </ul>
+  </section>
+  <section class="card" aria-labelledby="howto">
+   <h2 id="howto">Your hands (in VR)</h2>
+   <dl class="g">
+    <dt aria-hidden="true">✊</dt><dd><b>Fist: hold and turn it</b><small>Close to it, it follows your hand. Let go while turning and it keeps spinning.</small></dd>
+    <dt aria-hidden="true">✊✊</dt><dd><b>Two fists: resize</b><small>Apart to grow it, together to shrink it.</small></dd>
+    <dt aria-hidden="true">🤏</dt><dd><b>Pinch: use the tool</b><small>Pinch on the surface to sculpt, add a part or paint. A ring shows where.</small></dd>
+    <dt aria-hidden="true">✋</dt><dd><b>Left palm towards you: menu</b><small>Touch a button with your right index finger: Shape, Sculpt, Add, Paint, Undo…</small></dd>
+    <dt aria-hidden="true">☝️</dt><dd><b>Touch a part: it rings</b><small>Spin the object and every part plays as it passes the front, like a music box.</small></dd>
+   </dl>
+   <ul class="notes">
+    <li><b>Shape</b>: pinch in the air and move. Right hand: petals (sideways), height (up/down), depth (towards you). Left hand: twist and edges.</li>
+    <li><b>Sculpt</b>: pinch the surface and pull it out or push it in.</li>
+    <li><b>Add</b>: pinch the surface to attach a spike, crystal, ring or petal; drag while pinching to make it bigger. Each part adds a note.</li>
+    <li><b>Paint</b>: pinch and stroke the surface.</li>
+   </ul>
+  </section>
+ </div>
+</div>
+<div id="desk" hidden></div>
+<div id="fpHud" hidden><div class="dot"></div><div class="help">click: the mouse is your head · <b>hold left</b>: pinch where you look · <b>hold right</b>: fist, turn it · <b>Q</b>: palm menu · <b>WASD</b> walk · Space / C up-down · scroll size · Esc frees the mouse</div></div>
+<div id="deskTop" hidden><b>Studilac</b><span id="deskInfo"></span><button id="camBtn" type="button">Camera</button><button id="help" type="button">How to play</button><span id="camStatus"></span></div>
+<canvas id="camView" width="240" height="180" hidden></canvas><div id="pointer" hidden></div>
+<div class="tips" id="deskTips" hidden>drag on it: use the tool<br>drag beside it: turn · let go moving: it spins<br>scroll: size · click a part: it rings</div>
+<!--APP-->
+</body>
+</html>
